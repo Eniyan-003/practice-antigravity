@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Anti Gravity Demo</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        .box {
+            width: 80px;
+            height: 80px;
+            position: absolute;
+            border-radius: 10px;
+            cursor: grab;
+        }
+
+        button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            margin-right: 10px;
+            font-size: 15px;
+        }
+
+        #explode {
+            left: 150px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <button onclick="startGravity()">Start Gravity</button>
+    <button id="explode" onclick="explode()">Explosion</button>
+
+    <script>
+
+        let boxes = []
+        let gravity = 0.6
+        let running = false
+
+        function randomColor() {
+            return "#" + Math.floor(Math.random() * 16777215).toString(16)
+        }
+
+        function createBoxes() {
+
+            for (let i = 0; i < 8; i++) {
+
+                let box = document.createElement("div")
+                box.className = "box"
+
+                box.style.background = randomColor()
+
+                box.style.left = Math.random() * window.innerWidth + "px"
+                box.style.top = "50px"
+
+                box.velocityY = 0
+                box.velocityX = 0
+
+                enableDrag(box)
+
+                document.body.appendChild(box)
+
+                boxes.push(box)
+            }
+        }
+
+        function startGravity() {
+
+            if (!running) {
+                running = true
+                animate()
+            }
+        }
+
+        function animate() {
+
+            boxes.forEach(box => {
+
+                box.velocityY += gravity
+
+                let top = parseFloat(box.style.top)
+                let left = parseFloat(box.style.left)
+
+                top += box.velocityY
+                left += box.velocityX
+
+                if (top + 80 > window.innerHeight) {
+                    top = window.innerHeight - 80
+                    box.velocityY *= -0.7
+                }
+
+                box.style.top = top + "px"
+                box.style.left = left + "px"
+
+                box.style.transform = `rotate(${top}deg)`
+            })
+
+            requestAnimationFrame(animate)
+        }
+
+        function explode() {
+
+            boxes.forEach(box => {
+
+                box.velocityX = (Math.random() - 0.5) * 20
+                box.velocityY = (Math.random() - 0.5) * 20
+            })
+        }
+
+        function enableDrag(box) {
+
+            let isDragging = false
+
+            box.addEventListener("mousedown", () => {
+
+                isDragging = true
+                box.style.cursor = "grabbing"
+
+            })
+
+            document.addEventListener("mouseup", () => {
+
+                isDragging = false
+                box.style.cursor = "grab"
+
+            })
+
+            document.addEventListener("mousemove", (e) => {
+
+                if (isDragging) {
+
+                    box.style.left = e.clientX - 40 + "px"
+                    box.style.top = e.clientY - 40 + "px"
+
+                }
+            })
+        }
+
+        createBoxes()
+
+    </script>
+
+</body>
+
+</html>
